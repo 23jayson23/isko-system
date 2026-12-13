@@ -32,7 +32,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#content" className="sr-only focus:not-sr-only focus:p-3">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
         <div className="shell flex flex-wrap items-center justify-between gap-3 py-3">
           <Link href="/"><Image src="/images/tesdalogo.png" alt="TESDA home" width={150} height={56} className="h-auto w-32" priority /></Link>
           <TopNav items={NAV}>
@@ -59,10 +59,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       </section>
 
-      <footer className="mt-12 bg-navy-900 text-sm text-navy-100">
-        <div className="shell grid gap-8 py-10 sm:grid-cols-3">
+      <footer className="mt-12 border-t-4 border-gold-400 bg-navy-900 text-sm text-navy-200">
+        <div className="shell grid gap-10 py-14 sm:grid-cols-3">
           <div>
-            <p className="font-display text-lg text-white">TESDA</p>
+            <p className="font-display text-2xl text-white">TESDA</p>
             <p className="mt-2">Technical Education and Skills Development Authority</p>
           </div>
           <div className="space-y-2">

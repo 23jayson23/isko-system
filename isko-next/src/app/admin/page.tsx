@@ -1,3 +1,5 @@
+import { ArrowRight, GraduationCap, UserCheck, Users, UserX } from "lucide-react";
+import Link from "next/link";
 import { BarList, Columns } from "@/components/charts";
 import { PageTitle } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
@@ -29,19 +31,28 @@ export default async function AdminHome() {
     };
   });
 
-  const tiles = [["Applicants", totals.applicants], ["Scholars", totals.scholars], ["Active", totals.active], ["Not active", totals.inactive]] as const;
+  const tiles = [
+    { label: "Applicants", value: totals.applicants, icon: Users, href: "/admin/applications" },
+    { label: "Scholars", value: totals.scholars, icon: GraduationCap, href: "/admin/scholars" },
+    { label: "Active", value: totals.active, icon: UserCheck, href: "/admin/scholars" },
+    { label: "Not active", value: totals.inactive, icon: UserX, href: "/admin/scholars" },
+  ];
+  const waiting = byStatus.get("submitted") ?? 0;
 
   return (
     <>
-      <PageTitle title="Dashboard" />
-      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {tiles.map(([label, value]) => (
-          <div key={label} className="card">
-            <dt className="text-sm font-semibold text-slate-500">{label}</dt>
-            <dd className="mt-1 text-3xl font-extrabold text-navy-700">{value.toLocaleString("en-PH")}</dd>
-          </div>
+      <PageTitle title="Dashboard" intro={waiting ? `${waiting} application(s) waiting for review.` : "No applications are waiting for review."}>
+        {waiting > 0 && <Link className="btn-primary" href="/admin/applications?status=submitted">Review now<ArrowRight className="size-4" aria-hidden /></Link>}
+      </PageTitle>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {tiles.map(({ label, value, icon: Icon, href }) => (
+          <Link key={label} href={href} className="card card-hover">
+            <span className="icon-tile"><Icon className="size-5" aria-hidden /></span>
+            <p className="mt-4 text-3xl font-extrabold text-navy-900">{value.toLocaleString("en-PH")}</p>
+            <p className="text-sm font-semibold text-slate-500">{label}</p>
+          </Link>
         ))}
-      </dl>
+      </div>
       <section className="card">
         <h2 className="mb-4 font-sans text-base font-bold">Applications per month</h2>
         <Columns data={months} caption="Applications received in the last 12 months" />

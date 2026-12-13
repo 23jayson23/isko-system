@@ -1,17 +1,18 @@
+import type { NavItem } from "@/components/nav-links";
 import { PortalShell } from "@/components/portal-shell";
 import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Admin" };
 
-const NAV = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/applications", label: "Applications" },
-  { href: "/admin/scholars", label: "Scholars" },
-  { href: "/admin/reports", label: "Reports" },
-  { href: "/admin/announcements", label: "Announcements" },
-  { href: "/forum", label: "Forum" },
-  { href: "/admin/activity", label: "Activity log" },
-  { href: "/admin/settings", label: "Settings" },
+const NAV: NavItem[] = [
+  { href: "/admin", label: "Dashboard", icon: "home" },
+  { href: "/admin/applications", label: "Applications", icon: "applications" },
+  { href: "/admin/scholars", label: "Scholars", icon: "scholars" },
+  { href: "/admin/reports", label: "Reports", icon: "reports" },
+  { href: "/admin/announcements", label: "Announcements", icon: "announcements" },
+  { href: "/forum", label: "Forum", icon: "forum" },
+  { href: "/admin/activity", label: "Activity log", icon: "activity" },
+  { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

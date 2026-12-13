@@ -18,6 +18,8 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Math.floor(Number(query.page)) || 1));
   const rows = all<Application>(`SELECT * FROM applications ${where} ORDER BY created_at DESC, id DESC LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`, ...params);
+  const counts = new Map(all<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM applications GROUP BY status").map((r) => [r.status, r.n]));
+  const tabs = [["", "All", [...counts.values()].reduce((a, b) => a + b, 0)] as const, ...Object.entries(STATUSES).map(([k, v]) => [k, v, counts.get(k) ?? 0] as const)];
   const link = (n: number) => `?${new URLSearchParams({ ...filter, page: String(n) })}`;
 
   return (
@@ -26,17 +28,23 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
         <a className="btn-outline" href={`/api/export?${new URLSearchParams(filter)}`}>Export CSV</a>
       </PageTitle>
 
-      <form className="card grid gap-3 md:grid-cols-[2fr_1fr_2fr_auto]" role="search">
-        <input className="input" type="search" name="q" defaultValue={filter.q} placeholder="Name, LRN or email" aria-label="Search" />
-        <select className="input" name="status" defaultValue={filter.status} aria-label="Status">
-          <option value="">All statuses</option>
-          {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <select className="input" name="program" defaultValue={filter.program} aria-label="Program">
+      <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Filter by status">
+        {tabs.map(([key, label, n]) => (
+          <Link key={key} href={`?${new URLSearchParams({ q: filter.q, program: filter.program, status: key })}`} aria-current={filter.status === key ? "page" : undefined}
+            className="btn-outline whitespace-nowrap px-4 aria-[current=page]:border-navy-700 aria-[current=page]:bg-navy-700 aria-[current=page]:text-white">
+            {label}<span className="rounded-full bg-slate-500/15 px-2 text-xs">{n}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <form className="grid gap-3 md:grid-cols-[1fr_1fr_auto]" role="search">
+        <input type="hidden" name="status" value={filter.status} />
+        <input className="input" type="search" name="q" defaultValue={filter.q} placeholder="Search name, LRN or email" aria-label="Search" />
+        <select key={filter.program} className="input" name="program" defaultValue={filter.program} aria-label="Program">
           <option value="">All programs</option>
           {PROGRAMS.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
         </select>
-        <button className="btn-primary">Filter</button>
+        <button className="btn-primary">Search</button>
       </form>
 
       {rows.length ? (
@@ -47,7 +55,12 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
               {rows.map((a) => (
                 <tr key={a.id}>
                   <td className="tabular-nums">{a.lrn}</td>
-                  <td className="font-semibold">{a.last_name}, {a.first_name}</td>
+                  <td>
+                    <span className="flex items-center gap-3 font-semibold text-navy-900">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-50 text-xs text-navy-700" aria-hidden>{a.first_name[0]}{a.last_name[0]}</span>
+                      {a.last_name}, {a.first_name}
+                    </span>
+                  </td>
                   <td>{a.program}</td>
                   <td className="whitespace-nowrap">{formatDate(a.created_at)}</td>
                   <td><StatusBadge status={a.status} /></td>
@@ -57,7 +70,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
             </tbody>
           </table>
         </div>
-      ) : <Empty>No applications match.</Empty>}
+      ) : <Empty>No applications match.<Link className="btn-outline" href="/admin/applications">Clear filters</Link></Empty>}
 
       {pages > 1 && (
         <nav className="flex items-center justify-center gap-3 text-sm font-semibold" aria-label="Pagination">

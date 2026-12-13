@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { register } from "@/actions/auth";
 import { ActionForm } from "@/components/action-form";
+import { PasswordInput } from "@/components/password-input";
 import { getUser } from "@/lib/auth";
 import { safeNext } from "@/lib/form";
 
@@ -16,8 +17,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       <ActionForm action={register} className="mt-6 flex flex-col gap-4">
         <input type="hidden" name="next" value={next} />
         <label className="field">Username<input className="input" name="username" required minLength={3} maxLength={30} autoComplete="username" /></label>
-        <label className="field">Password (8 characters or more)<input className="input" name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
-        <label className="field">Re-enter password<input className="input" name="confirm" type="password" required minLength={8} autoComplete="new-password" /></label>
+        <PasswordInput label="Password (8 characters or more)" name="password" autoComplete="new-password" minLength={8} meter />
+        <PasswordInput label="Re-enter password" name="confirm" autoComplete="new-password" minLength={8} />
         <button className="btn-primary">Create account</button>
       </ActionForm>
       <p className="mt-6 text-center text-sm">Already have an account? <Link className="font-bold text-navy-700 underline" href={next ? `/login?next=${next}` : "/login"}>Log in</Link></p>

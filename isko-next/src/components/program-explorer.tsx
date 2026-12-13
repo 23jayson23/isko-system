@@ -26,10 +26,10 @@ export function ProgramExplorer() {
         <h2 className="text-xl">Scholarship programs</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {programs.map((p) => (
-            <article key={p.code} className="card flex flex-col overflow-hidden p-0 sm:p-0">
+            <article key={p.code} className="card card-hover flex flex-col overflow-hidden p-0 sm:p-0">
               <Image src={p.image} alt="" width={400} height={220} className="h-44 w-full object-cover" />
               <div className="flex flex-1 flex-col p-5">
-                <p className="text-xs font-bold text-amber-700">{p.code}</p>
+                <p className="eyebrow">{p.code}</p>
                 <h3 className="mt-1 font-bold text-navy-700">{p.name}</h3>
                 <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{p.description}</p>
                 <Link href="/apply" className="btn-outline mt-4 self-start">Apply for {p.code}</Link>
