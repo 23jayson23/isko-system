@@ -20,7 +20,7 @@ export default async function ApplyPage() {
   const user = await getUser();
   if (!user) redirect("/register?next=/apply");
   if (user.role === "admin") redirect("/admin/applications");
-  const app = applicationFor(user.id);
+  const app = await applicationFor(user.id);
   const editable = !app || app.status === "submitted" || app.status === "rejected";
 
   return (

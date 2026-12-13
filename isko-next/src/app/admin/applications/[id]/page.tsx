@@ -10,9 +10,9 @@ import { documentsFor } from "@/lib/queries";
 
 export default async function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
-  const app = get<Application>("SELECT * FROM applications WHERE id = ?", Number((await params).id));
+  const app = await get<Application>("SELECT * FROM applications WHERE id = ?", Number((await params).id));
   if (!app) notFound();
-  const docs = documentsFor(app.id);
+  const docs = await documentsFor(app.id);
 
   const details = [
     ["LRN / ID", app.lrn],

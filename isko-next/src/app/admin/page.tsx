@@ -8,20 +8,20 @@ import { all, get } from "@/lib/db";
 
 export default async function AdminHome() {
   await requireAdmin();
-  const totals = get<Record<"applicants" | "scholars" | "active" | "inactive", number>>(
+  const totals = (await get<Record<"applicants" | "scholars" | "active" | "inactive", number>>(
     `SELECT COUNT(*) AS applicants,
        COALESCE(SUM(status IN ('approved','accounting','paid')), 0) AS scholars,
        COALESCE(SUM(status IN ('approved','accounting','paid') AND active = 1), 0) AS active,
        COALESCE(SUM(status IN ('approved','accounting','paid') AND active = 0), 0) AS inactive
      FROM applications`,
-  )!;
-  const group = (column: "program" | "status") =>
-    new Map(all<{ k: string; n: number }>(`SELECT ${column} AS k, COUNT(*) AS n FROM applications GROUP BY ${column}`).map((r) => [r.k, r.n]));
-  const byProgram = group("program");
-  const byStatus = group("status");
+  ))!;
+  const group = async (column: "program" | "status") =>
+    new Map((await all<{ k: string; n: number }>(`SELECT ${column} AS k, COUNT(*) AS n FROM applications GROUP BY ${column}`)).map((r) => [r.k, r.n]));
+  const byProgram = await group("program");
+  const byStatus = await group("status");
 
   // Last 12 months, including months with no applications.
-  const byMonth = new Map(all<{ k: string; n: number }>("SELECT strftime('%Y-%m', created_at, '+8 hours') AS k, COUNT(*) AS n FROM applications GROUP BY k").map((r) => [r.k, r.n]));
+  const byMonth = new Map((await all<{ k: string; n: number }>("SELECT strftime('%Y-%m', created_at, '+8 hours') AS k, COUNT(*) AS n FROM applications GROUP BY k")).map((r) => [r.k, r.n]));
   const [year, month] = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }).split("-").map(Number);
   const months = Array.from({ length: 12 }, (_, i) => {
     const date = new Date(Date.UTC(year, month - 12 + i, 1));

@@ -46,6 +46,10 @@ export type Status = keyof typeof STATUSES;
 
 export const SEMESTERS = { not_started: "Not yet started", started: "Started", finished: "Finished" } as const;
 
+// Vercel rejects requests over 4.5 MB, so one save must stay under it.
+export const MAX_FILE_BYTES = 4 * 1024 * 1024;
+export const MAX_FILE_LABEL = "4 MB";
+
 export const DOCUMENTS = {
   barangay: { label: "Barangay indigency certificate", required: true },
   valid_id: { label: "Valid ID with 3 specimen signatures", required: true },

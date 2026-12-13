@@ -3,8 +3,8 @@ import { announcements } from "@/lib/queries";
 
 export const metadata = { title: "Announcements" };
 
-export default function AnnouncementsPage() {
-  const items = announcements();
+export default async function AnnouncementsPage() {
+  const items = await announcements();
   return (
     <div className="shell space-y-6 pt-10">
       <PageTitle title="Announcements" intro="Schedules, deadlines and updates from the scholarship office." />

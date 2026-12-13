@@ -6,7 +6,7 @@ import { announcements } from "@/lib/queries";
 
 export default async function AdminAnnouncements() {
   await requireAdmin();
-  const items = announcements();
+  const items = await announcements();
   return (
     <>
       <PageTitle title="Announcements" />

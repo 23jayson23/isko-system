@@ -11,7 +11,7 @@ export const metadata = { title: "Forum" };
 export default async function ForumPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await getUser();
   const q = (await searchParams).q?.slice(0, 80) ?? "";
-  const posts = all<{ id: number; title: string; body: string; created_at: string; username: string; replies: number }>(
+  const posts = await all<{ id: number; title: string; body: string; created_at: string; username: string; replies: number }>(
     `SELECT p.id, p.title, p.body, p.created_at, u.username,
        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS replies
      FROM posts p JOIN users u ON u.id = p.user_id

@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormState } from "@/lib/form";
 
 type Props = {
@@ -11,16 +11,25 @@ type Props = {
   /** When set, the person must confirm in a dialog before the form is sent. */
   confirm?: string;
   resetOnSuccess?: boolean;
+  /** Combined size allowed for all chosen files. */
+  maxUploadBytes?: number;
 };
 
 const reveal = (node: HTMLElement | null) => node?.scrollIntoView({ block: "nearest" });
 
-export function ActionForm({ action, children, className, confirm, resetOnSuccess }: Props) {
+export function ActionForm({ action, children, className, confirm, resetOnSuccess, maxUploadBytes }: Props) {
   const [state, dispatch, pending] = useActionState(action, {});
+  const [tooLarge, setTooLarge] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const send = () => {
     const data = new FormData(form.current!);
+    if (maxUploadBytes) {
+      const size = [...data.values()].reduce((sum, value) => sum + (value instanceof File ? value.size : 0), 0);
+      const limit = Math.floor(maxUploadBytes / 1024 / 1024);
+      if (size > maxUploadBytes) return setTooLarge(`Those files are over ${limit} MB together. Save them a few at a time.`);
+      setTooLarge("");
+    }
     startTransition(() => dispatch(data));
   };
 
@@ -40,12 +49,12 @@ export function ActionForm({ action, children, className, confirm, resetOnSucces
     >
       <fieldset disabled={pending} className={className}>
         {children}
-        {state.error && (
+        {(tooLarge || state.error) && (
           <p ref={reveal} role="alert" className="col-span-full flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />{state.error}
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />{tooLarge || state.error}
           </p>
         )}
-        {state.ok && (
+        {!tooLarge && state.ok && (
           <p ref={reveal} role="status" className="col-span-full flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
             <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />{state.ok}
           </p>

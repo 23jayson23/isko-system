@@ -14,11 +14,11 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
   const query = await searchParams;
   const filter = { q: query.q ?? "", status: query.status ?? "", program: query.program ?? "" };
   const { where, params } = applicationWhere(filter);
-  const total = get<{ n: number }>(`SELECT COUNT(*) AS n FROM applications ${where}`, ...params)!.n;
+  const total = (await get<{ n: number }>(`SELECT COUNT(*) AS n FROM applications ${where}`, ...params))!.n;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Math.floor(Number(query.page)) || 1));
-  const rows = all<Application>(`SELECT * FROM applications ${where} ORDER BY created_at DESC, id DESC LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`, ...params);
-  const counts = new Map(all<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM applications GROUP BY status").map((r) => [r.status, r.n]));
+  const rows = await all<Application>(`SELECT * FROM applications ${where} ORDER BY created_at DESC, id DESC LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`, ...params);
+  const counts = new Map((await all<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM applications GROUP BY status")).map((r) => [r.status, r.n]));
   const tabs = [["", "All", [...counts.values()].reduce((a, b) => a + b, 0)] as const, ...Object.entries(STATUSES).map(([k, v]) => [k, v, counts.get(k) ?? 0] as const)];
   const link = (n: number) => `?${new URLSearchParams({ ...filter, page: String(n) })}`;
 

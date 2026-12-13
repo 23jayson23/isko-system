@@ -22,19 +22,19 @@ const SECTORS = [
 const STEPS = [
   { icon: UserCheck, title: "Create an account", body: "Pick a username and password." },
   { icon: PencilLine, title: "Fill in the form", body: "Four short steps with a review at the end." },
-  { icon: CloudUpload, title: "Upload requirements", body: "Photos or PDFs, up to 5 MB each." },
+  { icon: CloudUpload, title: "Upload requirements", body: "Photos or PDFs, up to 4 MB each." },
   { icon: GraduationCap, title: "Track your progress", body: "See each stage from your dashboard." },
 ];
 
 const FAQ = [
   ["What should I prepare before applying?", "Your ID or LRN number, contact details and address. For uploads: barangay indigency certificate, a valid ID with 3 specimen signatures, certificate of registration, a profile picture and your signature."],
   ["Can I change my application after sending it?", "Yes, while it is still marked Submitted or Needs revision. Once it is approved the form is locked."],
-  ["What file types can I upload?", "PNG, JPG or PDF, up to 5 MB per file. You can replace a file until your application is paid out."],
+  ["What file types can I upload?", "PNG, JPG or PDF, up to 4 MB per file. You can replace a file until your application is paid out."],
   ["How do I know if my application was approved?", "Log in and open your dashboard. The progress tracker shows the current stage, along with any note from the office."],
 ];
 
-export default function Home() {
-  const latest = announcements(3);
+export default async function Home() {
+  const latest = await announcements(3);
   return (
     <>
       <section className="relative isolate overflow-hidden bg-navy-900 bg-[url(/images/bghead.jpg)] bg-cover bg-center">

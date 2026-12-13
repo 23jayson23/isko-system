@@ -2,8 +2,7 @@
 
 import { CircleCheck, CloudUpload, FileText } from "lucide-react";
 import { useState } from "react";
-
-const MAX = 5 * 1024 * 1024;
+import { MAX_FILE_BYTES, MAX_FILE_LABEL } from "@/lib/constants";
 
 type Props = { name: string; label: string; required: boolean; locked: boolean; saved?: { id: number; original_name: string } };
 
@@ -16,10 +15,10 @@ export function UploadField({ name, label, required, locked, saved }: Props) {
     setError("");
     if (picked?.url) URL.revokeObjectURL(picked.url);
     if (!file) return setPicked(null);
-    if (file.size > MAX) {
+    if (file.size > MAX_FILE_BYTES) {
       input.value = "";
       setPicked(null);
-      return setError("That file is larger than 5 MB. Choose a smaller one.");
+      return setError(`That file is larger than ${MAX_FILE_LABEL}. Choose a smaller one.`);
     }
     setPicked({ name: file.name, url: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined });
   };

@@ -16,19 +16,19 @@ export const getUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   return (
-    get<User>(
+    (await get<User>(
       `SELECT u.id, u.username, u.role FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`,
       digest(token),
       Date.now(),
-    ) ?? null
+    )) ?? null
   );
 });
 
 export async function createSession(userId: number) {
   const token = randomBytes(32).toString("hex");
-  run("DELETE FROM sessions WHERE expires_at <= ?", Date.now());
-  run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", digest(token), userId, Date.now() + MAX_AGE * 1000);
+  await run("DELETE FROM sessions WHERE expires_at <= ?", Date.now());
+  await run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", digest(token), userId, Date.now() + MAX_AGE * 1000);
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -42,7 +42,7 @@ export async function createSession(userId: number) {
 export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
-  if (token) run("DELETE FROM sessions WHERE token_hash = ?", digest(token));
+  if (token) await run("DELETE FROM sessions WHERE token_hash = ?", digest(token));
   jar.delete(COOKIE);
 }
 

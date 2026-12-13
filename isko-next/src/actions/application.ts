@@ -13,7 +13,7 @@ const FIELDS = ["lrn", "first_name", "middle_name", "last_name", "province", "mu
 
 export async function submitApplication(_: FormState, data: FormData): Promise<FormState> {
   const user = await requireStudent("/apply");
-  const existing = applicationFor(user.id);
+  const existing = await applicationFor(user.id);
   if (existing && existing.status !== "submitted" && existing.status !== "rejected") {
     return { error: "Your application is already being processed and can no longer be edited." };
   }
@@ -27,44 +27,44 @@ export async function submitApplication(_: FormState, data: FormData): Promise<F
   if (!/^(09|\+639)\d{2}[- ]?\d{3}[- ]?\d{4}$/.test(form.phone)) return { error: "Enter a mobile number like 0924-490-9999." };
   if (!PROGRAMS.some((p) => p.code === form.program)) return { error: "Choose a program from the list." };
   if (!data.get("consent")) return { error: "Please agree to the data privacy notice." };
-  if (get("SELECT 1 AS x FROM applications WHERE lrn = ? AND user_id IS NOT ?", form.lrn, user.id)) {
+  if (await get("SELECT 1 AS x FROM applications WHERE lrn = ? AND user_id IS NOT ?", form.lrn, user.id)) {
     return { error: "That ID or LRN number is already used by another application." };
   }
 
   if (existing) {
-    run(
+    await run(
       `UPDATE applications SET ${FIELDS.map((f) => `${f} = ?`).join(", ")}, status = 'submitted', updated_at = datetime('now') WHERE id = ?`,
       ...values,
       existing.id,
     );
   } else {
-    run(
+    await run(
       `INSERT INTO applications (user_id, ${FIELDS.join(", ")}) VALUES (?, ${FIELDS.map(() => "?").join(", ")})`,
       user.id,
       ...values,
     );
   }
-  logActivity(user.username, existing ? "Updated application" : "Submitted application", form.program);
+  await logActivity(user.username, existing ? "Updated application" : "Submitted application", form.program);
   redirect("/dashboard?submitted=1");
 }
 
 export async function uploadRequirements(_: FormState, data: FormData): Promise<FormState> {
   const user = await requireStudent("/dashboard");
-  const application = applicationFor(user.id);
+  const application = await applicationFor(user.id);
   if (!application) return { error: "Submit your application form first." };
   if (application.status === "paid") return { error: "This application is complete and its documents are locked." };
 
   const gwa = text(data, "gwa", 10);
   if (gwa && !/^\d{1,3}(\.\d{1,2})?$/.test(gwa)) return { error: "GWA should be a number such as 1.75 or 89.5." };
 
-  const current = documentsFor(application.id);
+  const current = await documentsFor(application.id);
   let saved = 0;
   try {
     for (const kind of Object.keys(DOCUMENTS) as DocumentKind[]) {
       const file = data.get(kind);
       if (!(file instanceof File) || !file.size) continue;
       const { storedName, mime } = await saveUpload(file);
-      run(
+      await run(
         `INSERT INTO documents (application_id, kind, original_name, stored_name, mime) VALUES (?, ?, ?, ?, ?)
          ON CONFLICT (application_id, kind) DO UPDATE SET original_name = excluded.original_name,
          stored_name = excluded.stored_name, mime = excluded.mime, uploaded_at = datetime('now')`,
@@ -79,9 +79,9 @@ export async function uploadRequirements(_: FormState, data: FormData): Promise<
     return { error: error instanceof Error ? error.message : "Upload failed." };
   }
 
-  if (gwa !== application.gwa) run("UPDATE applications SET gwa = ?, updated_at = datetime('now') WHERE id = ?", gwa, application.id);
+  if (gwa !== application.gwa) await run("UPDATE applications SET gwa = ?, updated_at = datetime('now') WHERE id = ?", gwa, application.id);
   if (!saved && gwa === application.gwa) return { error: "Choose a file or change your GWA first." };
-  if (saved) logActivity(user.username, "Uploaded requirements", `${saved} file(s)`);
+  if (saved) await logActivity(user.username, "Uploaded requirements", `${saved} file(s)`);
   refresh();
   return { ok: saved ? `Saved ${saved} file(s).` : "Saved your GWA." };
 }

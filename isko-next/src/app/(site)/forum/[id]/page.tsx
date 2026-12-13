@@ -10,10 +10,10 @@ type Entry = { id: number; title: string; body: string; created_at: string; user
 
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);
-  const post = get<Entry>("SELECT p.*, u.username FROM posts p JOIN users u ON u.id = p.user_id WHERE p.id = ?", id);
+  const post = await get<Entry>("SELECT p.*, u.username FROM posts p JOIN users u ON u.id = p.user_id WHERE p.id = ?", id);
   if (!post) notFound();
   const user = await getUser();
-  const replies = all<Entry>("SELECT c.*, u.username FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? ORDER BY c.id", id);
+  const replies = await all<Entry>("SELECT c.*, u.username FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? ORDER BY c.id", id);
 
   return (
     <div className="shell max-w-3xl space-y-4 pt-10">

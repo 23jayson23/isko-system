@@ -6,7 +6,7 @@ import { PrintButton } from "./print-button";
 
 export default async function ReportsPage() {
   await requireAdmin();
-  const counts = all<{ program: string; status: Status; n: number }>("SELECT program, status, COUNT(*) AS n FROM applications GROUP BY program, status");
+  const counts = await all<{ program: string; status: Status; n: number }>("SELECT program, status, COUNT(*) AS n FROM applications GROUP BY program, status");
   const statuses = Object.keys(STATUSES) as Status[];
   const count = (program: string | null, status: Status | null) =>
     counts.filter((c) => (!program || c.program === program) && (!status || c.status === status)).reduce((sum, c) => sum + c.n, 0);

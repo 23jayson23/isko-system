@@ -27,10 +27,27 @@ over plain HTTP on your own network, set `COOKIE_SECURE=false`.
 
 ## Data
 
-The database and uploaded documents are in `.data/` (change with `DATA_DIR`). It holds applicants'
-personal information, so back it up and keep it out of git. To start over, stop the server and delete it.
+Locally, the database and uploaded documents are in `.data/isko.db` (change the folder with `DATA_DIR`).
+It holds applicants' personal information, so back it up and keep it out of git. To start over, stop the
+server and delete it.
 
-It needs a normal server with a persistent disk. Serverless hosts such as Vercel will not keep the data.
+## Deploying to Vercel
+
+Vercel cannot keep files, so the data lives in a [Turso](https://turso.tech) database there.
+
+1. Create a Turso database. Copy its URL and create an auth token.
+2. In Vercel, set **Root Directory** to `isko-next` and add `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+3. Create the admin account once, from this folder (PowerShell):
+
+   ```powershell
+   $env:TURSO_DATABASE_URL = "libsql://..."
+   $env:TURSO_AUTH_TOKEN = "..."
+   npm run seed
+   ```
+
+4. Deploy.
+
+Uploads are limited to 4 MB because Vercel rejects requests over 4.5 MB.
 
 ## Where things are
 

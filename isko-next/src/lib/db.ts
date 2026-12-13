@@ -1,33 +1,48 @@
 import "server-only";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { createClient, type Client, type InStatement, type InValue } from "@libsql/client";
 
-export const DATA_DIR = path.resolve(/* turbopackIgnore: true */ process.env.DATA_DIR ?? ".data");
+const globalForDb = globalThis as unknown as { db?: Promise<Client> };
 
-const globalForDb = globalThis as unknown as { db?: DatabaseSync };
+async function connect() {
+  let url = process.env.TURSO_DATABASE_URL;
+  if (!url) {
+    // Vercel cannot keep files, so a hosted database is required there.
+    if (process.env.VERCEL) throw new Error("Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the Vercel project settings.");
+    const dir = path.resolve(/* turbopackIgnore: true */ process.env.DATA_DIR ?? ".data");
+    mkdirSync(dir, { recursive: true });
+    url = `file:${path.join(dir, "isko.db")}`;
+  }
+  const client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
+  await client.executeMultiple(readFileSync(path.join(process.cwd(), "src/lib/schema.sql"), "utf8"));
+  return client;
+}
 
 function db() {
-  if (!globalForDb.db) {
-    mkdirSync(DATA_DIR, { recursive: true });
-    const conn = new DatabaseSync(path.join(DATA_DIR, "isko.db"));
-    conn.exec("PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
-    conn.exec(readFileSync(path.join(process.cwd(), "src/lib/schema.sql"), "utf8"));
-    globalForDb.db = conn;
-  }
+  // A failed connection is forgotten, so the next request tries again.
+  globalForDb.db ??= connect().catch((error) => {
+    globalForDb.db = undefined;
+    throw error;
+  });
   return globalForDb.db;
 }
 
-export function all<T>(sql: string, ...params: SQLInputValue[]): T[] {
-  // node:sqlite returns null-prototype objects, which cannot be passed to Client Components.
-  return db().prepare(sql).all(...params).map((row) => ({ ...row }) as T);
+export async function all<T>(sql: string, ...args: InValue[]): Promise<T[]> {
+  const { columns, rows } = await (await db()).execute({ sql, args });
+  // Plain objects, because the driver's row objects cannot be passed to Client Components.
+  return rows.map((row) => Object.fromEntries(columns.map((column) => [column, row[column]])) as T);
 }
-export function get<T>(sql: string, ...params: SQLInputValue[]): T | undefined {
-  return all<T>(sql, ...params)[0];
+export async function get<T>(sql: string, ...args: InValue[]): Promise<T | undefined> {
+  return (await all<T>(sql, ...args))[0];
 }
-export function run(sql: string, ...params: SQLInputValue[]) {
-  return db().prepare(sql).run(...params);
+export async function run(sql: string, ...args: InValue[]) {
+  return (await db()).execute({ sql, args });
 }
-export function logActivity(actor: string, action: string, detail = "") {
-  run("INSERT INTO activity (actor, action, detail) VALUES (?, ?, ?)", actor, action, detail);
+/** Runs several writes in one transaction. */
+export async function batch(statements: InStatement[]) {
+  return (await db()).batch(statements, "write");
+}
+export async function logActivity(actor: string, action: string, detail = "") {
+  await run("INSERT INTO activity (actor, action, detail) VALUES (?, ?, ?)", actor, action, detail);
 }

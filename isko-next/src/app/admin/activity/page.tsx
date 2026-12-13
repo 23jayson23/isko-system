@@ -4,7 +4,7 @@ import { all } from "@/lib/db";
 
 export default async function ActivityPage() {
   await requireAdmin();
-  const rows = all<{ id: number; actor: string; action: string; detail: string; created_at: string }>("SELECT * FROM activity ORDER BY id DESC LIMIT 200");
+  const rows = await all<{ id: number; actor: string; action: string; detail: string; created_at: string }>("SELECT * FROM activity ORDER BY id DESC LIMIT 200");
   return (
     <>
       <PageTitle title="Activity log" intro="The 200 most recent actions." />

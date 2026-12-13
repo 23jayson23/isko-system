@@ -12,6 +12,7 @@
     "seed:demo": "node scripts/seed.mjs --demo"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
     "react": "19.3.1",

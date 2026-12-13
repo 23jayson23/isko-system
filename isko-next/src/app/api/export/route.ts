@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     status: query.get("status") ?? "",
     program: query.get("program") ?? "",
   });
-  const rows = all<Application>(`SELECT * FROM applications ${where} ORDER BY created_at DESC`, ...params);
+  const rows = await all<Application>(`SELECT * FROM applications ${where} ORDER BY created_at DESC`, ...params);
   const columns = ["lrn", "last_name", "first_name", "middle_name", "email", "phone", "gender", "civil_status", "barangay", "municipality", "province", "program", "gwa", "status", "semester", "created_at"] as const;
   const csv = toCsv([
     [...columns],

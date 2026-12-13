@@ -6,14 +6,14 @@ import { Calendar } from "@/components/calendar";
 import { UploadField } from "@/components/upload-field";
 import { AnnouncementItem, Empty, PageTitle, ProgressTracker, StatusBadge } from "@/components/ui";
 import { requireStudent } from "@/lib/auth";
-import { DOCUMENTS, programName, type DocumentKind } from "@/lib/constants";
+import { DOCUMENTS, MAX_FILE_BYTES, MAX_FILE_LABEL, programName, type DocumentKind } from "@/lib/constants";
 import { announcements, applicationFor, documentsFor } from "@/lib/queries";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ submitted?: string }> }) {
   const user = await requireStudent("/dashboard");
-  const app = applicationFor(user.id);
-  const docs = app ? documentsFor(app.id) : [];
-  const news = announcements(20);
+  const app = await applicationFor(user.id);
+  const docs = app ? await documentsFor(app.id) : [];
+  const news = await announcements(20);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
   const kinds = Object.entries(DOCUMENTS) as [DocumentKind, (typeof DOCUMENTS)[DocumentKind]][];
   const missing = kinds.filter(([kind, d]) => d.required && !docs.some((doc) => doc.kind === kind)).length;
@@ -70,7 +70,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           {!app ? (
             <p className="mt-2 text-sm text-slate-600">Submit your application form first, then upload your documents here.</p>
           ) : (
-            <ActionForm action={uploadRequirements} className="mt-4 grid gap-4 sm:grid-cols-2">
+            <ActionForm action={uploadRequirements} maxUploadBytes={MAX_FILE_BYTES} className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="col-span-full">
                 <div className="flex justify-between text-sm font-semibold">
                   <span>{missing ? `${missing} required file(s) still missing` : "All required files are in"}</span>
@@ -79,7 +79,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                   <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${((required - missing) / required) * 100}%` }} />
                 </div>
-                <p className="mt-2 text-xs text-slate-500">PNG, JPG or PDF, up to 5 MB each.</p>
+                <p className="mt-2 text-xs text-slate-500">PNG, JPG or PDF, up to {MAX_FILE_LABEL} each, and {MAX_FILE_LABEL} in total per save.</p>
               </div>
               <label className="field">General weighted average (GWA)<input className="input" name="gwa" inputMode="decimal" defaultValue={app.gwa} placeholder="1.75" /></label>
               {kinds.map(([kind, info]) => {

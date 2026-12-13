@@ -6,7 +6,7 @@ import { all } from "@/lib/db";
 
 export default async function ScholarsPage() {
   await requireAdmin();
-  const rows = all<Application>("SELECT * FROM applications WHERE status IN ('approved','accounting','paid') ORDER BY last_name, first_name");
+  const rows = await all<Application>("SELECT * FROM applications WHERE status IN ('approved','accounting','paid') ORDER BY last_name, first_name");
   return (
     <>
       <PageTitle title="Scholars" intro="Approved applicants and where they are in their studies." />
