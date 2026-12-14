@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { TopNav } from "@/components/nav-links";
 import { getUser } from "@/lib/auth";
 
@@ -28,7 +29,12 @@ const PARTNERS = [
 ];
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const user = await getUser();
+  // If the session cannot be checked, show the public header instead of an error page.
+  const user = await getUser().catch((error) => {
+    unstable_rethrow(error); // Next's own signals, such as reading cookies during a build.
+    console.error(error);
+    return null;
+  });
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#content" className="sr-only focus:not-sr-only focus:p-3">Skip to content</a>

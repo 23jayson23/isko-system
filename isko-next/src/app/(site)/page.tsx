@@ -34,7 +34,11 @@ const FAQ = [
 ];
 
 export default async function Home() {
-  const latest = await announcements(3);
+  // The landing page still opens if the database cannot be reached; it only leaves out the news.
+  const latest = await announcements(3).catch((error) => {
+    console.error(error);
+    return [];
+  });
   return (
     <>
       <section className="relative isolate overflow-hidden bg-navy-900 bg-[url(/images/bghead.jpg)] bg-cover bg-center">
