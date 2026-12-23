@@ -69,15 +69,33 @@ export function ProgressTracker({ status }: { status?: Status }) {
   const reached = status ? STEP_OF[status] : 0;
   return (
     <ol className="grid grid-cols-4">
-      {STEPS.map(([label, Icon], i) => (
-        <li key={label} aria-current={i + 1 === reached ? "step" : undefined} className="relative flex flex-col items-center gap-2.5 text-center">
-          {i > 0 && <span aria-hidden className={`absolute right-1/2 top-5 h-1 w-full -translate-y-1/2 ${i < reached ? "bg-navy-700" : "bg-slate-200"}`} />}
-          <span className={`relative z-10 grid size-10 place-items-center rounded-full transition ${i < reached ? "bg-navy-700 text-white" : "bg-slate-100 text-slate-400"} ${i + 1 === reached ? "ring-4 ring-gold-300" : ""}`}>
-            {i + 1 < reached ? <Check className="size-5" aria-hidden /> : <Icon className="size-[18px]" aria-hidden />}
-          </span>
-          <span className={`px-1 text-xs font-semibold ${i < reached ? "text-navy-900" : "text-slate-400"}`}>{label}</span>
-        </li>
-      ))}
+      {STEPS.map(([label, Icon], i) => {
+        // A paid-out application has finished every step, payout included.
+        const done = i + 1 < reached || status === "paid";
+        const current = !done && i + 1 === reached;
+        return (
+          <li key={label} aria-current={current ? "step" : undefined} className="relative flex flex-col items-center gap-2 text-center">
+            {i > 0 && (
+              <span aria-hidden className="absolute right-1/2 top-6 h-1 w-full -translate-y-1/2 overflow-hidden rounded-full bg-slate-100">
+                <span className={`block h-full bg-linear-to-r from-navy-600 to-navy-800 transition-all duration-700 ${i < reached ? "w-full" : "w-0"}`} />
+              </span>
+            )}
+            <span className="relative z-10 grid size-12 place-items-center">
+              {current && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-gold-300/50 [animation-duration:2.4s] motion-reduce:hidden" />}
+              <span className={`relative grid size-12 place-items-center rounded-full border-4 transition ${
+                done ? "border-white bg-navy-700 text-white shadow-md shadow-navy-900/20"
+                  : current ? "border-gold-300 bg-navy-800 text-white shadow-lg shadow-gold-500/30"
+                    : "border-white bg-slate-100 text-slate-400"}`}>
+                {done ? <Check className="size-5" strokeWidth={3} aria-hidden /> : <Icon className="size-[18px]" aria-hidden />}
+              </span>
+            </span>
+            <span className={`mt-1 px-1 text-xs font-bold sm:text-sm ${i < reached ? "text-navy-900" : "text-slate-400"}`}>{label}</span>
+            <span className={`hidden text-[11px] font-semibold uppercase tracking-wider sm:block ${done ? "text-emerald-600" : current ? "text-amber-700" : "text-slate-300"}`}>
+              {done ? "Done" : current ? "In progress" : "Up next"}
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }

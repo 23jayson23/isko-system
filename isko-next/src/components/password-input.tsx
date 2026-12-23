@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { useState } from "react";
 
 type Props = { label: string; name: string; autoComplete: string; minLength?: number; meter?: boolean };
@@ -25,7 +25,8 @@ export function PasswordInput({ label, name, autoComplete, minLength, meter }: P
     <div className="field">
       <label htmlFor={name}>{label}</label>
       <div className="relative">
-        <input id={name} className="input pr-12" name={name} type={visible ? "text" : "password"} required minLength={minLength} autoComplete={autoComplete} onChange={(e) => setValue(e.target.value)} />
+        <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+        <input id={name} className="input pl-10 pr-12" name={name} type={visible ? "text" : "password"} required minLength={minLength} autoComplete={autoComplete} onChange={(e) => setValue(e.target.value)} />
         <button type="button" onClick={() => setVisible(!visible)} aria-pressed={visible} aria-label={`Show ${label.toLowerCase()} text`}
           className="absolute inset-y-0 right-1 grid w-10 cursor-pointer place-items-center rounded-lg text-slate-400 hover:text-navy-700">
           <Icon className="size-4" aria-hidden />
