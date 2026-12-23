@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { submitApplication } from "@/actions/application";
 import { ActionForm } from "@/components/action-form";
 import { PROGRAMS, programName } from "@/lib/constants";
+import { AddressFields } from "./address-fields";
 
 const STEPS = ["About you", "Contact", "Program", "Review"];
 const LAST = STEPS.length - 1;
@@ -13,7 +14,7 @@ const LAST = STEPS.length - 1;
 const REVIEW = [
   ["lrn", "ID / LRN number", 0], ["first_name", "First name", 0], ["middle_name", "Middle name", 0], ["last_name", "Last name", 0],
   ["gender", "Gender", 0], ["civil_status", "Civil status", 0], ["email", "Email", 1], ["phone", "Mobile number", 1],
-  ["barangay", "Barangay", 1], ["municipality", "Municipality", 1], ["province", "Province", 1], ["program", "Program", 2],
+  ["province", "Province", 1], ["municipality", "City / Municipality", 1], ["barangay", "Barangay", 1], ["program", "Program", 2],
 ] as const;
 
 export function ApplyWizard({ values, isEdit }: { values: Record<string, string>; isEdit: boolean }) {
@@ -96,9 +97,7 @@ export function ApplyWizard({ values, isEdit }: { values: Record<string, string>
           <div className="grid gap-4 sm:grid-cols-2">
             {field("email", "Email", "juandelacruz@example.com", { type: "email", autoComplete: "email" })}
             {field("phone", "Mobile number", "0924-490-9999", { type: "tel", autoComplete: "tel", pattern: "(09|\\+639)[0-9]{2}[\\- ]?[0-9]{3}[\\- ]?[0-9]{4}", title: "A mobile number like 0924-490-9999" })}
-            {field("barangay", "Barangay", "Pinagbakahan")}
-            {field("municipality", "Municipality", "Malolos")}
-            {field("province", "Province", "Bulacan")}
+            <AddressFields values={values} />
           </div>
         </div>
 
